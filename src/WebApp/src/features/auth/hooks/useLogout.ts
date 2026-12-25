@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { authApi } from "../api/authApi";
-import { setAccessToken } from "../accessTokenStore";
+import { setAccessToken } from "@/shared/accessTokenStore";
 import { currentUserQueryKey } from "./useCurrentUser";
 
 export function useLogout() {

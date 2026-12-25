@@ -1,5 +1,3 @@
 namespace PhoneNumberAnalyzer.Business.Dtos;
 
-public sealed record ExtractedPhoneNumber(string RawMatchedText,
-                                          string NormalizedDigits,
-                                          int StartIndex);
+public sealed record ExtractedResult(string Original, string Normalized, bool IsValidPhoneNumber);

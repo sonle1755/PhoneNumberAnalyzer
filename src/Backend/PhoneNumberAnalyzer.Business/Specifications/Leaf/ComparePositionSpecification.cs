@@ -1,5 +1,7 @@
+using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using PhoneNumberAnalyzer.Business.Helpers;
+using PhoneNumberAnalyzer.Data.Entities;
 
 namespace PhoneNumberAnalyzer.Business.Specifications.Leaf;
 
@@ -8,26 +10,22 @@ namespace PhoneNumberAnalyzer.Business.Specifications.Leaf;
 /// </summary>
 public sealed class ComparePositionSpecification : ISpecification
 {
-    private readonly IReadOnlyCollection<int> _targetPositions;
-    private readonly int _referencePosition;
-    private readonly int _length;
+    private readonly ImmutableArray<NumberSegment> _targets;
+    private readonly NumberSegment _reference;
     private readonly bool _greaterThan;
 
-    public ComparePositionSpecification([NotNull] IReadOnlyCollection<int> targetPositions,
-                                        [NotNull] int referencePosition,
-                                        [NotNull] int length,
+    public ComparePositionSpecification(ImmutableArray<NumberSegment> targets,
+                                        [NotNull] NumberSegment reference,
                                         bool greaterThan)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(referencePosition);
-        _targetPositions = targetPositions ?? throw new ArgumentNullException(nameof(targetPositions));
-        _referencePosition = referencePosition;
+        _targets = targets;
+        _reference = reference;
         _greaterThan = greaterThan;
-        _length = length;
     }
 
     public bool IsSatisfiedBy(string digits) =>
-        _targetPositions.All(t =>
+        _targets.All(t =>
                 _greaterThan
-                    ? DigitHelper.DigitAt(digits, t, _length) > DigitHelper.DigitAt(digits, _referencePosition, _length)
-                    : DigitHelper.DigitAt(digits, t, _length) < DigitHelper.DigitAt(digits, _referencePosition, _length));
+                    ? DigitHelper.DigitAt(digits, t.StartAt, t.Length) > DigitHelper.DigitAt(digits, _reference.StartAt, _reference.Length)
+                    : DigitHelper.DigitAt(digits, t.StartAt, t.Length) < DigitHelper.DigitAt(digits, _reference.StartAt, _reference.Length));
 }

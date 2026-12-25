@@ -1,61 +1,85 @@
 import { useMemo } from "react";
 import { DataGrid } from "@mui/x-data-grid";
 import type { GridColDef } from "@mui/x-data-grid";
-import { Chip } from "@mui/material";
-import type { PatternTemplateDetail } from "@/shared/api/Api";
+import { Checkbox } from "@mui/material";
+import type { PatternTemplateSummary } from "@/client";
+import { TableAction } from "./TableAction";
 
 interface PatternTemplateTableProps {
-  templates: PatternTemplateDetail[];
+  data: PatternTemplateSummary[];
   isLoading: boolean;
-  onRowClick: (id: string) => void;
+  onViewItemDetail: (id: string) => void;
+  onDeleteItem: (id: string, name: string) => void;
 }
 
 export default function PatternTemplateAdminPage({
-  templates,
+  data,
   isLoading,
-  onRowClick,
+  onViewItemDetail,
+  onDeleteItem,
 }: PatternTemplateTableProps) {
-  const columns: GridColDef<PatternTemplateDetail>[] = useMemo(
+  const columns: GridColDef<PatternTemplateSummary>[] = useMemo(
     () => [
-      { field: "name", headerName: "Name", flex: 1 },
-      { field: "description", headerName: "Description", flex: 2 },
+      { field: "name", headerName: "Tên", flex: 2 },
+      { field: "score", headerName: "Điểm số", flex: 1 },
       {
-        field: "isEnabled",
-        headerName: "Status",
-        width: 120,
-        renderCell: (params) => (
-          <Chip
-            label={params.value ? "Enabled" : "Disabled"}
-            color={params.value ? "success" : "default"}
-            size="small"
-          />
-        ),
+        field: "ruleStructure",
+        headerName: "Cấu trúc",
+        flex: 2,
+        valueGetter: (_value, row) =>
+          `${row.ruleCount} quy tắc | ${row.groupCount - 1} nhóm`,
       },
       {
-        field: "ownerId",
-        headerName: "Visibility",
-        width: 120,
+        field: "isPublic",
+        headerName: "Công khai",
+        flex: 1,
+        renderCell: (params) => <Checkbox checked={params.value} />,
+      },
+      {
+        field: "isActive",
+        headerName: "Đang hoạt động",
+        flex: 1,
+        renderCell: (params) => <Checkbox checked={params.value} />,
+      },
+      {
+        field: "ownerName",
+        headerName: "Người tạo",
+        flex: 1,
+      },
+      {
+        field: "action",
+        headerName: "Thao tác",
+        align: "right",
+        sortable: false,
+        width: 130,
+        disableColumnMenu: true,
         renderCell: (params) => (
-          <Chip
-            label={params.value ? "Private" : "Public"}
-            size="small"
-            variant="outlined"
+          <TableAction
+            onViewDetail={() => onViewItemDetail(params.row.id)}
+            onDelete={() => onDeleteItem(params.row.id, params.row.name)}
           />
         ),
       },
     ],
-    [],
+    [onViewItemDetail, onDeleteItem],
   );
 
   return (
     <DataGrid
-      rows={templates}
+      rows={data}
       columns={columns}
       getRowId={(row) => row.id}
       loading={isLoading}
-      autoHeight
+      checkboxSelection
       disableRowSelectionOnClick
-      onRowClick={(params) => onRowClick(String(params.id))}
+      autoHeight
+      disableColumnMenu={true}
+      hideFooter
+      sx={{
+        minWidth: 500,
+        overflowX: "auto",
+        border: 0,
+      }}
     />
   );
 }

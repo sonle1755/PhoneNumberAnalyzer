@@ -12,7 +12,10 @@ public class RefreshTokenCleanupService : BackgroundService
     private readonly ILogger<RefreshTokenCleanupService> _logger;
     private static readonly TimeSpan Interval = TimeSpan.FromHours(24);
 
-    public RefreshTokenCleanupService(IServiceProvider serviceProvider, ILogger<RefreshTokenCleanupService> logger)
+    public RefreshTokenCleanupService(
+        IServiceProvider serviceProvider,
+        ILogger<RefreshTokenCleanupService> logger
+    )
     {
         _serviceProvider = serviceProvider;
         _logger = logger;
@@ -26,9 +29,9 @@ public class RefreshTokenCleanupService : BackgroundService
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
             var cutoff = DateTimeOffset.UtcNow;
-            var deleted = await db.RefreshTokens
-                                  .Where(t => t.ExpiresAt < cutoff || t.RevokedAt != null)
-                                  .ExecuteDeleteAsync(cancellationToken);
+            var deleted = await db
+                .RefreshTokens.Where(t => t.ExpiresAt < cutoff || t.RevokedAt != null)
+                .ExecuteDeleteAsync(cancellationToken);
 
             _logger.LogInformation("Cleaned up {Count} expired/revoked refresh tokens", deleted);
 

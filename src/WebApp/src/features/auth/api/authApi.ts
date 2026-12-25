@@ -1,9 +1,9 @@
 import {
-  postApiAuthLogin,
-  postApiAuthLogout,
-  postApiAuthRefresh,
-  postApiAuthRegister,
-  getApiAuthMe,
+  postLogin,
+  postLogout,
+  postRefresh,
+  postRegister,
+  getMe,
 } from "@/client";
 import type {
   LoginRequest,
@@ -12,7 +12,7 @@ import type {
 } from "@/client/types.gen";
 export const authApi = {
   login: async (credentials: LoginRequest): Promise<LoginResponse> => {
-    const { data, error } = await postApiAuthLogin({ body: credentials });
+    const { data, error } = await postLogin({ body: credentials });
 
     if (error || !data) {
       throw new Error("loginfailed");
@@ -20,15 +20,16 @@ export const authApi = {
     return data;
   },
 
-  logout: () => postApiAuthLogout(),
+  logout: () => postLogout(),
 
-  refresh: () => postApiAuthRefresh().then((r) => r.data),
+  refresh: () => postRefresh().then((r) => r.data),
 
-  register: (request: RegisterRequest) =>
-    postApiAuthRegister({ body: request }),
+  register: (request: RegisterRequest) => postRegister({ body: request }),
 
   fetchCurrentUser: async () => {
-    const { data, error } = await getApiAuthMe();
+    console.log("fetchCurrentUser");
+
+    const { data, error } = await getMe();
     if (error || !data) {
       throw new Error("Not authenticated!");
     }

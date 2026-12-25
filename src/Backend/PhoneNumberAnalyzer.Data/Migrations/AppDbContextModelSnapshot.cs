@@ -22,53 +22,16 @@ namespace PhoneNumberAnalyzer.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("PhoneNumberAnalyzer.Data.Entities.PatternRule", b =>
+            modelBuilder.Entity("PhoneNumberAnalyzer.Data.Entities.PatternGroup", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("GroupId")
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("Length")
-                        .HasMaxLength(9)
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.Property<int?>("ReferencePosition")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("RuleType")
-                        .HasColumnType("integer");
-
-                    b.PrimitiveCollection<int[]>("TargetPositions")
-                        .IsRequired()
-                        .HasColumnType("integer[]");
-
-                    b.PrimitiveCollection<string[]>("Values")
-                        .IsRequired()
-                        .HasColumnType("text[]");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("GroupId");
-
-                    b.ToTable("PatternRules");
-                });
-
-            modelBuilder.Entity("PhoneNumberAnalyzer.Data.Entities.PatternRuleGroup", b =>
-                {
-                    b.Property<Guid>("Id")
+                    b.Property<int>("MatchMode")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("Level")
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -81,18 +44,52 @@ namespace PhoneNumberAnalyzer.Data.Migrations
                     b.Property<Guid>("PatternTemplateId")
                         .HasColumnType("uuid");
 
-                    b.Property<int>("RuleOperator")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasDefaultValue(0);
-
                     b.HasKey("Id");
 
                     b.HasIndex("ParentId");
 
                     b.HasIndex("PatternTemplateId");
 
-                    b.ToTable("PatternRuleGroups");
+                    b.ToTable("PatternGroups");
+                });
+
+            modelBuilder.Entity("PhoneNumberAnalyzer.Data.Entities.PatternRule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ComparisonOperator")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ComparisonTarget")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("Offset")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("PatternTemplateId")
+                        .HasColumnType("uuid");
+
+                    b.PrimitiveCollection<string[]>("ValueSet")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GroupId");
+
+                    b.HasIndex("PatternTemplateId");
+
+                    b.ToTable("PatternRules");
                 });
 
             modelBuilder.Entity("PhoneNumberAnalyzer.Data.Entities.PatternTemplate", b =>
@@ -112,13 +109,24 @@ namespace PhoneNumberAnalyzer.Data.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsPublic")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
-                    b.Property<Guid?>("OwnerId")
+                    b.Property<Guid>("OwnerId")
                         .HasColumnType("uuid");
+
+                    b.Property<int>("Score")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(10);
 
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -233,26 +241,15 @@ namespace PhoneNumberAnalyzer.Data.Migrations
                     b.ToTable("UserAuthProviders");
                 });
 
-            modelBuilder.Entity("PhoneNumberAnalyzer.Data.Entities.PatternRule", b =>
+            modelBuilder.Entity("PhoneNumberAnalyzer.Data.Entities.PatternGroup", b =>
                 {
-                    b.HasOne("PhoneNumberAnalyzer.Data.Entities.PatternRuleGroup", "Group")
-                        .WithMany("Rules")
-                        .HasForeignKey("GroupId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Group");
-                });
-
-            modelBuilder.Entity("PhoneNumberAnalyzer.Data.Entities.PatternRuleGroup", b =>
-                {
-                    b.HasOne("PhoneNumberAnalyzer.Data.Entities.PatternRuleGroup", "ParentGroup")
+                    b.HasOne("PhoneNumberAnalyzer.Data.Entities.PatternGroup", "ParentGroup")
                         .WithMany("ChildGroups")
                         .HasForeignKey("ParentId")
                         .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("PhoneNumberAnalyzer.Data.Entities.PatternTemplate", "PatternTemplate")
-                        .WithMany("RuleGroups")
+                        .WithMany("Groups")
                         .HasForeignKey("PatternTemplateId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -262,12 +259,63 @@ namespace PhoneNumberAnalyzer.Data.Migrations
                     b.Navigation("PatternTemplate");
                 });
 
+            modelBuilder.Entity("PhoneNumberAnalyzer.Data.Entities.PatternRule", b =>
+                {
+                    b.HasOne("PhoneNumberAnalyzer.Data.Entities.PatternGroup", "Group")
+                        .WithMany("Rules")
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PhoneNumberAnalyzer.Data.Entities.PatternTemplate", "PatternTemplate")
+                        .WithMany("Rules")
+                        .HasForeignKey("PatternTemplateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsMany("PhoneNumberAnalyzer.Data.Entities.NumberSegment", "NumberSegments", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("uuid");
+
+                            b1.Property<bool>("IsReference")
+                                .HasColumnType("boolean");
+
+                            b1.Property<int>("Length")
+                                .HasColumnType("integer");
+
+                            b1.Property<Guid>("PatternRuleId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("StartAt")
+                                .HasColumnType("integer");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("PatternRuleId", "StartAt")
+                                .IsUnique();
+
+                            b1.ToTable("NumberSegment");
+
+                            b1.WithOwner()
+                                .HasForeignKey("PatternRuleId");
+                        });
+
+                    b.Navigation("Group");
+
+                    b.Navigation("NumberSegments");
+
+                    b.Navigation("PatternTemplate");
+                });
+
             modelBuilder.Entity("PhoneNumberAnalyzer.Data.Entities.PatternTemplate", b =>
                 {
                     b.HasOne("PhoneNumberAnalyzer.Data.Entities.User", "Owner")
                         .WithMany("PatternTemplates")
                         .HasForeignKey("OwnerId")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Owner");
                 });
@@ -294,7 +342,7 @@ namespace PhoneNumberAnalyzer.Data.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("PhoneNumberAnalyzer.Data.Entities.PatternRuleGroup", b =>
+            modelBuilder.Entity("PhoneNumberAnalyzer.Data.Entities.PatternGroup", b =>
                 {
                     b.Navigation("ChildGroups");
 
@@ -303,7 +351,9 @@ namespace PhoneNumberAnalyzer.Data.Migrations
 
             modelBuilder.Entity("PhoneNumberAnalyzer.Data.Entities.PatternTemplate", b =>
                 {
-                    b.Navigation("RuleGroups");
+                    b.Navigation("Groups");
+
+                    b.Navigation("Rules");
                 });
 
             modelBuilder.Entity("PhoneNumberAnalyzer.Data.Entities.User", b =>

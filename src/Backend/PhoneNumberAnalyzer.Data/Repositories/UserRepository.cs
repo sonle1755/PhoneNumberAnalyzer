@@ -8,11 +8,13 @@ public class UserRepository(AppDbContext db) : IUserRepository
 {
     private readonly AppDbContext _db = db;
 
-    public async Task<User> AddAsync(string firstName,
-                                     string lastName,
-                                     string username,
-                                     string? email,
-                                     string? avatarUrl)
+    public async Task<User> AddAsync(
+        string firstName,
+        string lastName,
+        string username,
+        string? email,
+        string? avatarUrl
+    )
     {
         var user = new User()
         {
@@ -34,15 +36,14 @@ public class UserRepository(AppDbContext db) : IUserRepository
 
     public async Task<User?> GetByIdAsync(Guid id)
     {
-        return await _db.Users.AsNoTracking()
-                              .Where(u => u.Id == id)
-                              .FirstOrDefaultAsync();
+        return await _db.Users.Where(u => u.Id == id).FirstOrDefaultAsync();
     }
 
     public async Task<User?> GetByUserNameAsync(string username)
     {
-        return await _db.Users.AsNoTracking()
-                              .Where(u => u.Username == username)
-                              .FirstOrDefaultAsync();
+        return await _db
+            .Users.AsNoTracking()
+            .Where(u => u.Username == username)
+            .FirstOrDefaultAsync();
     }
 }

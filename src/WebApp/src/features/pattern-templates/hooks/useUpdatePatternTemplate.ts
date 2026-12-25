@@ -1,16 +1,23 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { updatePatternTemplate } from "../api/patternTemplateApi";
-import type { PatternTemplateUpdateCommand } from "@/shared/api/Api";
+import { updatePatternTemplate } from "../api/patternTemplate";
+import type { UpdatePatternTemplateRequest } from "@/client";
 
-export function useUpdatePatternTemplate(id: string) {
+interface UpdatePatternTemplateVars {
+  patternTemplateId: string;
+  payload: UpdatePatternTemplateRequest;
+}
+export function useUpdatePatternTemplate() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (command: PatternTemplateUpdateCommand) =>
-      updatePatternTemplate(id, command),
-    onSuccess: () => {
+    mutationKey: ["pattern-template", "update"],
+    mutationFn: ({ patternTemplateId, payload }: UpdatePatternTemplateVars) =>
+      updatePatternTemplate(patternTemplateId, payload),
+    onSuccess: (patternTemplateId) => {
       queryClient.invalidateQueries({ queryKey: ["pattern-templates"] });
-      queryClient.invalidateQueries({ queryKey: ["pattern-templates", id] });
+      queryClient.invalidateQueries({
+        queryKey: ["pattern-templates", patternTemplateId],
+      });
     },
   });
 }

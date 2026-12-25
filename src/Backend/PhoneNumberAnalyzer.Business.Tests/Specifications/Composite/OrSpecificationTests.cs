@@ -15,7 +15,7 @@ public class OrSpecificationTests
     [Fact]
     public void IsSatisfiedBy_OneChildTrue_ReturnsTrue()
     {
-        var spec = new OrSpecification(
+        var spec = new AnySpecification(
         [
             new StubSpecification(false),
             new StubSpecification(true),
@@ -27,7 +27,7 @@ public class OrSpecificationTests
     [Fact]
     public void IsSatisfiedBy_AllChildrenFalse_ReturnsFalse()
     {
-        var spec = new OrSpecification(
+        var spec = new AnySpecification(
         [
             new StubSpecification(false),
             new StubSpecification(false),
@@ -39,7 +39,7 @@ public class OrSpecificationTests
     [Fact]
     public void IsSatisfiedBy_EmptyChildren_ReturnsFalse()
     {
-        var spec = new OrSpecification([]);
+        var spec = new AnySpecification([]);
 
         Assert.False(spec.IsSatisfiedBy("0912345678"));
     }

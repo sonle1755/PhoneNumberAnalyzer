@@ -1,6 +1,6 @@
 namespace PhoneNumberAnalyzer.Data.Entities;
 
-public class User
+public sealed class User
 {
     public Guid Id { get; set; }
 
@@ -23,5 +23,10 @@ public class User
     public ICollection<UserAuthProvider> AuthProviders { get; set; } = [];
 
     public ICollection<PatternTemplate> PatternTemplates { get; set; } = [];
-}
 
+    public string FullName =>
+        string.Join(
+            " ",
+            new[] { FirstName, LastName }.Where(name => !string.IsNullOrWhiteSpace(name))
+        );
+}

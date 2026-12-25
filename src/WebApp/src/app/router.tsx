@@ -13,6 +13,9 @@ import { AppLayout } from "./layouts/AppLayout";
 import ProtectedRoute from "@/features/auth/components/ProtectedRoute";
 import { DashboardPage } from "@/features/admin/pages/DashboardPage";
 import { routePaths } from "./routePaths";
+import { PatternGroupEditor } from "@/features/pattern-templates/components/PatternTemplateForm/components/PatternGroupEditor";
+import { GeneralInfoEditor } from "@/features/pattern-templates/components/PatternTemplateForm/components/GeneralInfoEditor";
+import { PatternRuleEditor } from "@/features/pattern-templates/components/PatternTemplateForm/components/PatternRuleEditor";
 
 export const router = createBrowserRouter([
   {
@@ -44,7 +47,7 @@ export const router = createBrowserRouter([
             element: <DashboardPage />,
           },
           {
-            path: routePaths.patternTemplate,
+            path: routePaths.patternTemplates,
             element: <ProtectedRoute />,
             children: [
               {
@@ -54,10 +57,38 @@ export const router = createBrowserRouter([
               {
                 path: routePaths.patternTemplateCreate,
                 element: <PatternTemplateCreatePage />,
+                children: [
+                  {
+                    index: true,
+                    element: <GeneralInfoEditor />,
+                  },
+                ],
               },
               {
                 path: routePaths.patternTemplateEdit,
                 element: <PatternTemplateEditPage />,
+                children: [
+                  {
+                    index: true,
+                    element: <GeneralInfoEditor />,
+                  },
+                  {
+                    path: routePaths.groupRoot,
+                    element: <PatternGroupEditor />,
+                  },
+                  {
+                    path: routePaths.groupCreate,
+                    element: <PatternGroupEditor />,
+                  },
+                  {
+                    path: routePaths.groupEdit,
+                    element: <PatternGroupEditor />,
+                  },
+                  {
+                    path: routePaths.ruleEdit,
+                    element: <PatternRuleEditor />,
+                  },
+                ],
               },
             ],
           },

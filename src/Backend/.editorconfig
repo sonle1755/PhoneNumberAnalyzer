@@ -10,5 +10,16 @@ indent_size = 2
 indent_size = 4
 csharp_style_namespace_declarations = file_scoped:error
 resharper_type_declaration_braces = end_of_line
-dotnet_diagnostic.RCS1124.severity = none
-dotnet_diagnostic.RCS1146.severity = none
+dotnet_naming_rule.private_fields_underscore.symbols = private_fields_sym
+dotnet_naming_rule.private_fields_underscore.style = underscore_style
+dotnet_naming_rule.private_fields_underscore.severity = warning
+
+dotnet_naming_symbols.private_fields_sym.applicable_kinds = field
+dotnet_naming_symbols.private_fields_sym.applicable_accessibilities = private, private_protected
+dotnet_naming_symbols.private_fields_sym.required_modifiers =
+
+dotnet_naming_style.underscore_style.required_prefix = _
+dotnet_naming_style.underscore_style.capitalization = camel_case
+
+[**/Data/**/*.cs]
+dotnet_diagnostic.IDE0290.severity = none

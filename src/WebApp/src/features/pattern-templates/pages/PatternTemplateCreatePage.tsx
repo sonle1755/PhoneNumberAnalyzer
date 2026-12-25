@@ -1,36 +1,23 @@
-import { Container, Typography, Alert } from "@mui/material";
-import { useNavigate } from "react-router-dom";
 import { PatternTemplateForm } from "../components/PatternTemplateForm";
-import { useCreatePatternTemplate } from "../hooks/useCreatePatternTemplate";
-import type { PatternTemplateFormValue } from "../types";
-import { toCreateCommand } from "../mappers";
+import type { PatternTemplateFormValues } from "../types/PatternTemplateFormValues";
+import { createEmptyGroup } from "../utils/PatternGroupDetailUtils";
 
-export function PatternTemplateCreatePage() {
-  const navigate = useNavigate();
-  const { mutate, isPending: isSaving, error } = useCreatePatternTemplate();
-
-  const handleSubmit = (value: PatternTemplateFormValue) => {
-    mutate(toCreateCommand(value), {
-      onSuccess: (created) => navigate(`/pattern-templates/${created.id}`),
-    });
+function createEmptyFormValues(): PatternTemplateFormValues {
+  const rootGroup = createEmptyGroup({ name: "Quy tắc" });
+  return {
+    generalInfo: {
+      name: "",
+      description: "",
+      score: 10,
+      isActive: true,
+      isPublic: false,
+    },
+    groups: new Map([[rootGroup.id, rootGroup]]),
+    rules: new Map(),
   };
+}
+export function PatternTemplateCreatePage() {
+  const formValues = createEmptyFormValues();
 
-  return (
-    <Container maxWidth="md" sx={{ py: 6 }}>
-      <Typography variant="h4" gutterBottom>
-        New Pattern Template
-      </Typography>
-
-      {error && (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          Failed to create template.
-        </Alert>
-      )}
-
-      <PatternTemplateForm
-        isSubmitting={isSaving}
-        handleSubmit={handleSubmit}
-      />
-    </Container>
-  );
+  return <PatternTemplateForm initialFormValues={formValues} />;
 }

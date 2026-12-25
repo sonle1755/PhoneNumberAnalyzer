@@ -10,18 +10,18 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddData(
         this IServiceCollection services,
-        IConfiguration configuration)
+        IConfiguration configuration
+    )
     {
-        var connectionString =
-            configuration.GetConnectionString("DefaultConnection");
+        var connectionString = configuration.GetConnectionString("DefaultConnection");
 
-        services.AddDbContext<AppDbContext>(options =>
-            options.UseNpgsql(connectionString));
+        services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
 
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IUserAuthProviderRepository, UserAuthProviderRepository>();
         services.AddScoped<IPatternTemplateRepository, PatternTemplateRepository>();
-        services.AddScoped<IPatternRuleGroupRepository, PatternRuleGroupRepository>();
+        services.AddScoped<IPatternGroupRepository, PatternGroupRepository>();
+        services.AddScoped<IPatternRuleRepository, PatternRuleRepository>();
         return services;
     }
 }

@@ -12,11 +12,12 @@ namespace PhoneNumberAnalyzer.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class AuthController(IOptions<JwtOptions> jwtOptions,
-                            ITokenService tokenService,
-                            IAuthenticationService registrationService,
-                            IUserService userService)
-    : ControllerBase
+public class AuthController(
+    IOptions<JwtOptions> jwtOptions,
+    ITokenService tokenService,
+    IAuthenticationService registrationService,
+    IUserService userService
+) : ControllerBase
 {
     private readonly JwtOptions _jwtOptions = jwtOptions.Value;
     private readonly ITokenService _tokenService = tokenService;
@@ -24,19 +25,8 @@ public class AuthController(IOptions<JwtOptions> jwtOptions,
 
     private readonly IUserService _userService = userService;
 
-    [HttpPost("[action]")]
-    public async Task<IActionResult> RegisterAsync([FromBody] RegisterRequest request)
-    {
-        await _authenticationService.Register(request.FirstName,
-                                              request.LastName,
-                                              request.Username,
-                                              request.Password,
-                                              request.Email,
-                                              request.AvatarUrl);
-        return Ok();
-    }
-
-    [HttpPost("[action]")]
+    [AllowAnonymous]
+    [HttpPost("[action]", Name = "PostLogin")]
     public async Task<ActionResult<LoginResponse>> LoginAsync([FromBody] LoginRequest request)
     {
         var user = await _authenticationService.VerifyUserAsync(request.Username, request.Password);
@@ -53,7 +43,22 @@ public class AuthController(IOptions<JwtOptions> jwtOptions,
         return Ok(new LoginResponse(token, expiresInSeconds));
     }
 
-    [HttpPost("[action]")]
+    [Authorize]
+    [HttpPost("[action]", Name = "PostRegister")]
+    public async Task<IActionResult> RegisterAsync([FromBody] RegisterRequest request)
+    {
+        await _authenticationService.Register(
+            request.FirstName,
+            request.LastName,
+            request.Username,
+            request.Password,
+            request.Email,
+            request.AvatarUrl
+        );
+        return Ok();
+    }
+
+    [HttpPost("[action]", Name = "PostRefresh")]
     public async Task<ActionResult<LoginResponse>> RefreshAsync()
     {
         var rawRefreshToken = Request.Cookies["refreshToken"];
@@ -70,21 +75,22 @@ public class AuthController(IOptions<JwtOptions> jwtOptions,
         return Ok(new LoginResponse(result.Value.accessToken, expiresInSeconds));
     }
 
-    [HttpPost("[action]")]
+    [Authorize]
+    [HttpPost("[action]", Name = "PostLogout")]
     public async Task<IActionResult> LogoutAsync()
     {
         var rawRefreshToken = Request.Cookies["refreshToken"];
         if (!string.IsNullOrEmpty(rawRefreshToken))
         {
             await _tokenService.RevokeAsync(rawRefreshToken);
-            Response.Cookies.Delete("refreshToken", new CookieOptions { Path = "/api/Auth" });
+            Response.Cookies.Delete("refreshToken", new CookieOptions { Path = "/api/auth" });
         }
 
         return Ok();
     }
 
     [Authorize]
-    [HttpGet("[action]")]
+    [HttpGet("[action]", Name = "GetMe")]
     public async Task<ActionResult<UserDetail>> Me()
     {
         var userIdString = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
@@ -99,26 +105,32 @@ public class AuthController(IOptions<JwtOptions> jwtOptions,
             return NotFound();
         }
 
-        return new UserDetail(id: user.Id,
-                              firstName: user.FirstName,
-                              lastName: user.LastName,
-                              username: user.Username,
-                              avatarUrl: user.AvatarUrl,
-                              emailVerified: user.EmailVerified,
-                              email: user.Email,
-                              deletedAt: user.DeletedAt,
-                              lastLoginAt: user.LastLoginAt);
+        return new UserDetail(
+            id: user.Id,
+            firstName: user.FirstName,
+            lastName: user.LastName,
+            username: user.Username,
+            avatarUrl: user.AvatarUrl,
+            emailVerified: user.EmailVerified,
+            email: user.Email,
+            deletedAt: user.DeletedAt,
+            lastLoginAt: user.LastLoginAt
+        );
     }
 
     private void SetRefreshTokenCookie(string token)
     {
-        Response.Cookies.Append("refreshToken", token, new CookieOptions
-        {
-            HttpOnly = true,
-            Secure = true,
-            SameSite = SameSiteMode.Strict,
-            Expires = DateTimeOffset.UtcNow.AddDays(_jwtOptions.RefreshTokenExpirationDays),
-            Path = "/api/Auth"
-        });
+        Response.Cookies.Append(
+            "refreshToken",
+            token,
+            new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Strict,
+                Expires = DateTimeOffset.UtcNow.AddDays(_jwtOptions.RefreshTokenExpirationDays),
+                Path = "/api/auth",
+            }
+        );
     }
 }

@@ -1,4 +1,5 @@
 import { createTheme } from "@mui/material/styles";
+import type { } from "@mui/x-data-grid/themeAugmentation";
 
 export const theme = createTheme({
   palette: {
@@ -18,7 +19,7 @@ export const theme = createTheme({
   },
   typography: {
     fontFamily: ["JetBrains Mono", "monospace"].join(","),
-    fontSize: 12,
+    fontSize: 14,
   },
   components: {
     MuiButton: {
@@ -62,6 +63,58 @@ export const theme = createTheme({
               },
             },
           ],
+        },
+      },
+    },
+    MuiTextField: {
+      styleOverrides: {
+        root: {
+          "&.Mui-focusVisible": {
+            outline: "none",
+            backgroundColor: "transparent",
+          },
+          "& .MuiInputBase-root": {
+            // height: 40,
+            backgroundColor: "#f7f7f6",
+          },
+        },
+      },
+    },
+    MuiOutlinedInput: {
+      styleOverrides: {
+        root: {
+          "& .MuiOutlinedInput-notchedOutline": {
+            borderColor: "rgba(0, 0, 0, 0.23)",
+          },
+          "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+            borderColor: "rgba(0, 0, 0, 0.23)",
+            borderWidth: 1,
+          },
+          "&:hover .MuiOutlinedInput-notchedOutline": {
+            borderColor: "rgba(0, 0, 0, 0.23)",
+          },
+        },
+      },
+    },
+
+    MuiInputLabel: {
+      styleOverrides: {
+        root: { "&.Mui-focused": { color: "rgba(0, 0, 0, 0.6)" } },
+      },
+    },
+    MuiDataGrid: {
+      styleOverrides: {
+        root: {
+          fontSize: 16,
+          "& .MuiDataGrid-footerContainer": {
+            bgcolor: "background.default",
+          },
+          "& .MuiDataGrid-cell:focus": {
+            outline: "none",
+          },
+          "& .MuiDataGrid-cell:focus-within": {
+            outline: "none",
+          },
         },
       },
     },

@@ -27,7 +27,7 @@ export default function UsersPage() {
     if (data.id) {
       // update
       setUsers((prev) =>
-        prev.map((u) => (u.id === data.id ? { ...u, ...data } as User : u))
+        prev.map((u) => (u.id === data.id ? ({ ...u, ...data } as User) : u)),
       );
     } else {
       // create
@@ -44,12 +44,7 @@ export default function UsersPage() {
 
   return (
     <Container sx={{ mt: 4 }}>
-      <Stack
-        direction="row"
-        // justifyContent="space-between"
-        // alignItems="center"
-        mb={2}
-      >
+      <Stack>
         <Typography variant="h4">Users</Typography>
 
         <Button variant="contained" onClick={handleCreate}>
@@ -57,11 +52,7 @@ export default function UsersPage() {
         </Button>
       </Stack>
 
-      <UsersTable
-        users={users}
-        onEdit={handleEdit}
-        onDelete={handleDelete}
-      />
+      <UsersTable users={users} onEdit={handleEdit} onDelete={handleDelete} />
 
       <UserDialog
         open={open}
