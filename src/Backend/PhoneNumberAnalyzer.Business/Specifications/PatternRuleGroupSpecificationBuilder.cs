@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using PhoneNumberAnalyzer.Business.Specifications.Composite;
 using PhoneNumberAnalyzer.Business.Specifications.Leaf;
 using PhoneNumberAnalyzer.Data.Entities;
@@ -13,86 +14,90 @@ namespace PhoneNumberAnalyzer.Business.Specifications;
 /// </summary>
 public static class PatternRuleGroupSpecificationBuilder
 {
-    public static ISpecification Build(PatternRuleGroup group)
+    public static ISpecification Build(
+        PatternGroup currGroup,
+        ImmutableArray<PatternGroup> groups,
+        ImmutableArray<PatternRule> rules
+    )
     {
+        var childGroups = groups.Where(g => g.ParentId == currGroup.Id);
+        var childRules = rules.Where(r => r.GroupId == currGroup.Id);
         // Per the "rules-only OR child-groups-only" invariant, exactly one
         // of these collections should be populated.
-        if (group.Rules.Count > 0)
+        if (childRules.Any())
         {
-            var ruleSpecs = group.Rules.Select(BuildRuleSpecification).ToList();
-            return Combine(ruleSpecs, group.RuleOperator);
+            var ruleSpecs = childRules.Select(BuildRuleSpecification).ToList();
+            return Combine(ruleSpecs, currGroup.MatchMode);
         }
 
-        if (group.ChildGroups.Count > 0)
+        if (childGroups.Any())
         {
-            var childSpecs = group.ChildGroups.Select(Build).ToList(); // recursive call
-            return Combine(childSpecs, group.RuleOperator);
+            var childSpecs = childGroups.Select(g => Build(g, groups, rules)).ToList(); // recursive call
+            return Combine(childSpecs, currGroup.MatchMode);
         }
 
         throw new InvalidOperationException(
-            $"PatternRuleGroup '{group.Id}' has neither rules nor child groups.");
+            $"PatternRuleGroup '{currGroup.Id}' has neither rules nor child groups."
+        );
     }
 
-    private static ISpecification Combine(IReadOnlyCollection<ISpecification> specs, RuleOperator ruleOperator) =>
-        ruleOperator switch
+    private static ISpecification Combine(
+        IReadOnlyCollection<ISpecification> specs,
+        PatternGroupMatchMode matchOperator
+    ) =>
+        matchOperator switch
         {
-            RuleOperator.And => new AndSpecification(specs),
-            RuleOperator.Or => new OrSpecification(specs),
-            _ => throw new NotSupportedException($"Unhandled rule operator: {ruleOperator}")
+            PatternGroupMatchMode.All => new AllSpecification(specs),
+            PatternGroupMatchMode.Any => new AnySpecification(specs),
+            _ => throw new NotSupportedException($"Unhandled match operator: {matchOperator}"),
         };
 
     private static ISpecification BuildRuleSpecification(PatternRule rule)
     {
-        var targetPositions = rule.TargetPositions;
+        var srcSegments = rule.NumberSegments.Where(r => !r.IsReference).ToImmutableArray();
 
-        var referencePosition = rule.ReferencePosition;
+        var reference = rule.NumberSegments.FirstOrDefault(r => r.IsReference);
 
-        var length = rule.Length;
+        var valueSet = rule.ValueSet.ToImmutableArray();
 
-        var values = rule.Values.ToList();
-
-        return rule.RuleType switch
+        return (rule.ComparisonTarget, rule.ComparisonOperator) switch
         {
-            PatternRuleType.EqualsPosition =>
-                new EqualsPositionSpecification(targetPositions,
-                                                referencePosition.GetValueOrDefault(),
-                                                length,
-                                                negate: false),
+            // Reference
+            (ComparisonTarget.Reference, ComparisonOperator.Equal) => new ReferenceSpecification(
+                targets: srcSegments,
+                reference: reference!,
+                isEqual: true,
+                offset: 0
+            ),
+            (ComparisonTarget.Reference, ComparisonOperator.NotEqual) => new ReferenceSpecification(
+                targets: srcSegments,
+                reference: reference!,
+                isEqual: false,
+                offset: 0
+            ),
+            (ComparisonTarget.Reference, ComparisonOperator.Greater or ComparisonOperator.Less) =>
+                new ReferenceSpecification(
+                    targets: srcSegments,
+                    reference: reference!,
+                    isEqual: false,
+                    offset: rule.Offset
+                ),
 
-            PatternRuleType.NotEqualsPosition =>
-                new EqualsPositionSpecification(targetPositions,
-                                                referencePosition.GetValueOrDefault(),
-                                                length,
-                                                negate: true),
+            // ValueSet
+            (ComparisonTarget.ValueSet, ComparisonOperator.WhiteList) => new ValueSetSpecification(
+                srcSegments: srcSegments,
+                valueSet: valueSet,
+                blacklist: false
+            ),
+            (ComparisonTarget.ValueSet, ComparisonOperator.Blacklist) => new ValueSetSpecification(
+                srcSegments: srcSegments,
+                valueSet: valueSet,
+                blacklist: true
+            ),
 
-            PatternRuleType.GreaterThanPosition =>
-                new ComparePositionSpecification(targetPositions,
-                                                 referencePosition.GetValueOrDefault(),
-                                                 length,
-                                                 greaterThan: true),
-
-            PatternRuleType.LessThanPosition =>
-                new ComparePositionSpecification(targetPositions,
-                                                 referencePosition.GetValueOrDefault(),
-                                                 length,
-                                                 greaterThan: false),
-
-            PatternRuleType.GreaterThanPrevious =>
-                new CompareToPreviousSpecification(targetPositions, length, greaterThan: true),
-
-            PatternRuleType.LessThanPrevious =>
-                new CompareToPreviousSpecification(targetPositions, length, greaterThan: false),
-
-            PatternRuleType.ValueWhitelist =>
-                new ValueSetSpecification(targetPositions, values, length, blacklist: false),
-
-            PatternRuleType.ValueBlacklist =>
-                new ValueSetSpecification(targetPositions, values, length, blacklist: true),
-
-            // PatternRuleType.ContainsRepeatedSubstring =>
-            //     new ContainsRepeatedSubstringSpecification(values.Count > 0 ? values[0].Length : 2),
-
-            _ => throw new NotSupportedException($"Unhandled rule type: {rule.RuleType}")
+            _ => throw new NotSupportedException(
+                $"Unhandled Comparison pair: Target - {rule.ComparisonTarget}; Operator - {rule.ComparisonOperator}"
+            ),
         };
     }
 }

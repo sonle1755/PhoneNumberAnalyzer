@@ -1,48 +1,40 @@
-import { useNavigate, useParams } from "react-router-dom";
-import { useGetPatternTemplateById } from "../hooks/useGetPatternTemplateById";
+import { Navigate, useParams } from "react-router-dom";
 import { PatternTemplateForm } from "../components/PatternTemplateForm";
-import { Alert, Container, Typography } from "@mui/material";
-import type { PatternTemplateFormValue } from "../types";
-import { toUpdateCommand } from "../mappers";
-import { useUpdatePatternTemplate } from "../hooks/useUpdatePatternTemplate";
+import { Alert, CircularProgress } from "@mui/material";
+import { routePaths } from "@/app/routePaths";
+import { usePatternTemplate } from "../hooks/usePatternTemplate";
+import { toPatternTemplateFormValues } from "../mappers/patternTemplateMapper";
 
 export function PatternTemplateEditPage() {
   const { patternTemplateId } = useParams();
-  const navigate = useNavigate();
-  const {
-    data,
-    error: fetchError,
-    isPending: isFetching,
-  } = useGetPatternTemplateById(patternTemplateId);
 
-  const { mutate, isPending: isSaving } =
-    useUpdatePatternTemplate(patternTemplateId);
-  const handleSubmit = (value: PatternTemplateFormValue) => {
-    mutate(toUpdateCommand(value), {
-      onSuccess: () => navigate(`/pattern-templates/${patternTemplateId}`),
-    });
-  };
+  if (!patternTemplateId) {
+    return <Navigate to={routePaths.patternTemplates} replace />;
+  }
 
-  if (isFetching) return <>Fetching data...</>;
-  else if (fetchError)
+  return <PatternTemplateEditContent patternTemplateId={patternTemplateId} />;
+}
+
+function PatternTemplateEditContent({
+  patternTemplateId,
+}: {
+  patternTemplateId: string;
+}) {
+  const { data, error, isPending } = usePatternTemplate(patternTemplateId);
+
+  if (isPending) return <CircularProgress />;
+  else if (error)
     return (
       <Alert severity="error" sx={{ mb: 2 }}>
         Failed to fetch pattern template.
+        <pre>{JSON.stringify(error.message, null, 2)}</pre>
       </Alert>
     );
-  else
-    return (
-      <Container maxWidth="md" sx={{ py: 6 }}>
-        <Typography variant="h4" gutterBottom>
-          Edit Pattern Template: {data.name}
-        </Typography>
-
-        <PatternTemplateForm
-          key={patternTemplateId}
-          isSubmitting={isSaving}
-          handleSubmit={handleSubmit}
-          patternTemplate={data}
-        />
-      </Container>
-    );
+  else if (!data) return <span>loading</span>;
+  return (
+    <PatternTemplateForm
+      patternTemplateId={patternTemplateId}
+      initialFormValues={toPatternTemplateFormValues(data)}
+    />
+  );
 }

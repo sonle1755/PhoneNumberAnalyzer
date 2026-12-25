@@ -11,16 +11,16 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
-import type { PhoneAnalysisResult } from "@/shared/api/Api";
 import { Fragment, useId, useState } from "react";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
+import type { PhoneAnalysisResponse } from "@/client";
 
 interface AnalysisResultProps {
-  result: PhoneAnalysisResult[];
+  result: PhoneAnalysisResponse;
 }
 
-function ResultRow(props: { row: PhoneAnalysisResult }) {
+function ResultRow(props: { row: PhoneAnalysisResponse }) {
   const { row } = props;
   const [open, setOpen] = useState(false);
   const detailsId = useId();

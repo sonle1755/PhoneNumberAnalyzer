@@ -1,38 +1,26 @@
-using System.Diagnostics.CodeAnalysis;
+using System.Collections.Immutable;
+using PhoneNumberAnalyzer.Data.Entities;
 
 namespace PhoneNumberAnalyzer.Business.Specifications.Leaf;
 
-/// <summary>
-/// RuleType: ValueWhitelist / ValueBlacklist. If targetPositions is null/empty,
-/// checks every contiguous window of the value length anywhere in the number.
-/// </summary>
-public sealed class ValueSetSpecification : ISpecification
+public sealed class ValueSetSpecification(
+    ImmutableArray<NumberSegment> srcSegments,
+    ImmutableArray<string> valueSet,
+    bool blacklist
+) : ISpecification
 {
-    private readonly IReadOnlyCollection<int> _targetPositions;
-    private readonly HashSet<string> _values;
-    private readonly int _length;
-    private readonly bool _blacklist;
-
-    public ValueSetSpecification(
-        [NotNull] IReadOnlyCollection<int> targetPositions,
-        [NotNull] IReadOnlyCollection<string> values,
-        [NotNull] int length,
-        bool blacklist)
-    {
-        ArgumentNullException.ThrowIfNull(values);
-        _targetPositions = targetPositions ?? throw new ArgumentNullException(nameof(targetPositions));
-        _values = [.. values];
-        _length = length;
-        _blacklist = blacklist;
-    }
+    private readonly ImmutableArray<NumberSegment> _srcSegments = srcSegments;
+    private readonly HashSet<string> _valueSet = [.. valueSet];
+    private readonly bool _blacklist = blacklist;
 
     public bool IsSatisfiedBy(string digits)
     {
-        var ordered = _targetPositions.Order();
-        var targetDigits = ordered.Select(p => digits.Substring(p, _length));
-        if (targetDigits is null) return false;
+        var ordered = _srcSegments.OrderBy(t => t.StartAt);
+        var targetDigits = ordered.Select(p => digits.Substring(p.StartAt, p.Length));
+        if (targetDigits is null)
+            return false;
 
-        var isMember = targetDigits.Any(td => _values.Any(v => td.Contains(v)));
+        var isMember = targetDigits.Any(td => _valueSet.Any(v => td.Contains(v)));
         return _blacklist ? !isMember : isMember;
     }
 }

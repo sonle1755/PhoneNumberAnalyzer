@@ -26,9 +26,11 @@ public sealed class PatternSpecificationCache : IPatternSpecificationCache
             return entry.Specification;
         }
 
-        var rootGroup = template.RuleGroups.FirstOrDefault(g => g.ParentGroup == null && g.Level == 0)
-            ?? throw new InvalidOperationException("Cannot find Pattern Template's Root group");
-        var spec = PatternRuleGroupSpecificationBuilder.Build(rootGroup);
+        var spec = PatternRuleGroupSpecificationBuilder.Build(
+            template.RootGroup,
+            [.. template.Groups],
+            [.. template.Rules]
+        );
         _cache[template.Id] = new CacheEntry(version, spec);
 
         return spec;

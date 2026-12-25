@@ -6,7 +6,21 @@ export const routePaths = {
 
   // PRIVATE ROUTE PATHS
   admin: "/admin",
-  patternTemplate: "/admin/pattern-template",
-  patternTemplateCreate: "/admin/pattern-template/new",
-  patternTemplateEdit: "/admin/pattern-template/:patternTemplateId",
+
+  // PATTERN TEMPLATE
+  patternTemplates: "/admin/pattern-templates",
+  patternTemplateCreate: "/admin/pattern-templates/new",
+  patternTemplateEdit: "/admin/pattern-templates/:patternTemplateId",
+
+  // GROUPS
+  groupRoot: "/admin/pattern-templates/:patternTemplateId/groups",
+  groupEdit: "/admin/pattern-templates/:patternTemplateId/groups/:groupId?",
+  groupCreate:
+    "/admin/pattern-templates/:patternTemplateId/groups/:parentId/new",
+
+  // RULES
+  ruleCreate:
+    "/admin/pattern-templates/:patternTemplateId/groups/:groupId/rules/new",
+  ruleEdit:
+    "/admin/pattern-templates/:patternTemplateId/groups/:groupId/rules/:ruleId",
 } as const;

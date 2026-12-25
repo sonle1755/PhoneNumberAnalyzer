@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [
     {
       name: "@hey-api/client-axios",
-      runtimeConfigPath: "./src/shared/api/client.ts",
+      runtimeConfigPath: "./src/heyApi.ts",
     },
     {
       name: "@hey-api/typescript",

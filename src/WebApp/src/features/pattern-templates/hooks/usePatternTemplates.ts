@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { getPatternTemplates } from "../api/patternTemplateApi";
+import { fetchAccessiblePatternTemplates } from "../api/patternTemplate";
 
 export function usePatternTemplates() {
   return useQuery({
     queryKey: ["pattern-templates"],
-    queryFn: getPatternTemplates,
+    queryFn: fetchAccessiblePatternTemplates,
   });
 }

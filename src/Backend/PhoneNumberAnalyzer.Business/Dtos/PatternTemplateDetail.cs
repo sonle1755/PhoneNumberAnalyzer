@@ -3,23 +3,35 @@ using PhoneNumberAnalyzer.Data.Enums;
 
 namespace PhoneNumberAnalyzer.Business.Dtos;
 
-public record PatternTemplateDetail(Guid Id,
-                                    string Name,
-                                    string Description,
-                                    PatternRuleGroupDetail PatternRuleGroup);
+public sealed record PatternTemplateDetail(
+    Guid Id,
+    string Name,
+    string Description,
+    int Score,
+    bool IsPublic,
+    bool IsActive,
+    Guid OwnerId,
+    string OwnerName,
+    ImmutableArray<PatternRuleDetail> Rules,
+    ImmutableArray<PatternGroupDetail> Groups
+);
 
-public record PatternRuleGroupDetail(Guid Id,
-                                     string Name,
-                                     int Level,
-                                     bool IsRoot,
-                                     RuleOperator RuleOperator,
-                                     ImmutableArray<PatternRuleDetail> Rules,
-                                     ImmutableArray<PatternRuleGroupDetail> ChildGroups);
+public sealed record PatternGroupDetail(
+    Guid Id,
+    string Name,
+    PatternGroupMatchMode MatchMode,
+    Guid? ParentId
+);
 
-public record PatternRuleDetail(Guid Id,
-                                string Name,
-                                PatternRuleType RuleType,
-                                int Length,
-                                ImmutableArray<string> Values,
-                                ImmutableArray<int> TargetPositions,
-                                int? ReferencePosition);
+public sealed record PatternRuleDetail(
+    Guid Id,
+    Guid GroupId,
+    string Name,
+    int Offset,
+    ImmutableArray<string> ValueSet,
+    ComparisonTarget ComparisonTarget,
+    ComparisonOperator ComparisonOperator,
+    ImmutableArray<NumberSegmentDetail> NumberSegments
+);
+
+public record NumberSegmentDetail(int StartAt, int Length, bool IsReference);

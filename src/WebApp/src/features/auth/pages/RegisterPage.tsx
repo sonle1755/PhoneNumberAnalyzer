@@ -34,6 +34,9 @@ export default function RegisterPage() {
         // ý
         navigate("/");
       },
+      onError(error, variables, onMutateResult, context) {
+        console.error(error);
+      },
     });
   };
 

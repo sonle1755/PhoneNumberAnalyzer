@@ -5,19 +5,22 @@ namespace PhoneNumberAnalyzer.Data.Interfaces;
 
 public interface IPatternTemplateRepository
 {
-    Task<ImmutableArray<PatternTemplate>> GetVisibleToUserAsync(Guid userId);
+    Task<ImmutableArray<PatternTemplate>> GetAccessibleAsync(Guid userId);
 
     Task<ImmutableArray<PatternTemplate>> GetPublicAsync();
 
+    Task<IReadOnlyList<PatternTemplate>> FindAsync(
+        Guid? userId = null,
+        CancellationToken cancellationToken = default
+    );
+
     Task<PatternTemplate?> GetByIdAsync(Guid patternTemplateId);
 
-    Task<PatternTemplate> AddAsync(string name, string description);
-
-    Task UpdateAsync(Guid patternTemplateId, string name, string description);
-
-    Task DisableAsync(Guid patternTemplateId);
-
-    Task EnableAsync(Guid patternTemplateId);
+    Task AddAsync(PatternTemplate entity);
 
     Task SaveChangesAsync();
+
+    Task DeleteGroupAsync(Guid patternTemplateId, Guid groupId);
+
+    Task DeleteRuleAsync(Guid patternTemplateId, Guid groupId, Guid ruleId);
 }
